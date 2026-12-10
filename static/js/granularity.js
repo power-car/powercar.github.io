@@ -11,7 +11,7 @@ const base = new URL(`../models/granularity/${section?.dataset.shape || 'toroid'
 
 if (section && slider && input && prediction && acd) {
     let catalog;
-    const initialBudget = Number(section.dataset.defaultBudget || slider.defaultValue || 6);
+    const initialBudget = Number(section.dataset.defaultBudget || slider.defaultValue || 9);
     let requested = initialBudget;
     let timer;
     let camera;

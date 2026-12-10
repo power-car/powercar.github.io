@@ -94,7 +94,7 @@
                             <span class="link-block">
                                 <a aria-disabled="true" tabindex="-1" class="external-link button is-normal is-rounded is-dark">
                                     <span class="icon"><i class="ai ai-arxiv"></i></span>
-                                    <span>arXiv</span>
+                                    <span>arXiv (Coming Soon)</span>
                                 </a>
                             </span>
                             <span class="link-block">
@@ -104,10 +104,10 @@
                                 </a>
                             </span>
                             <span class="link-block">
-                                <a href="https://github.com/power-car/power-car.github.io" class="external-link button is-normal is-rounded is-dark" target="_blank" rel="noopener noreferrer">
-                                    <span class="icon"><i class="fab fa-github"></i></span>
+                                <button type="button" class="external-link button is-normal is-rounded is-dark" disabled>
+                                    <span class="icon"><i class="fab fa-github" aria-hidden="true"></i></span>
                                     <span>Code (Coming Soon)</span>
-                                </a>
+                                </button>
                             </span>
                             <span class="link-block">
                                 <button type="button" class="external-link button is-normal is-rounded is-dark" disabled>
@@ -365,7 +365,7 @@
         </div>
     </section>
 
-    <section class="section" id="granularity" data-shape="toroid" data-min-budget="6" data-max-budget="20" data-default-budget="6" aria-labelledby="granularity-heading">
+    <section class="section" id="granularity" data-shape="toroid" data-min-budget="6" data-max-budget="20" data-default-budget="9" aria-labelledby="granularity-heading">
         <div class="container is-max-desktop">
             <div class="has-text-centered">
                 <h2 class="title is-3" id="granularity-heading">Adaptive Granularity</h2>
@@ -403,12 +403,12 @@
                 </div>
                 <div class="granularity-toolbar">
                     <span>Toroid</span>
-                    <output id="granularity-summary" for="granularity-budget" aria-live="polite">6 sites · CAR: 6 parts · ACD: 6 parts</output>
+                    <output id="granularity-summary" for="granularity-budget" aria-live="polite">9 sites · CAR: 9 parts · ACD: 9 parts</output>
                 </div>
                 <p id="granularity-status" class="granularity-status" role="status">Loading 3D viewer…</p>
                 <div class="granularity-slider-wrap">
                     <label for="granularity-budget">Granularity</label>
-                    <input id="granularity-budget" type="range" autocomplete="off" min="6" max="20" step="1" value="6" disabled>
+                    <input id="granularity-budget" type="range" autocomplete="off" min="6" max="20" step="1" value="9" disabled>
                     <div class="granularity-extents"><span>Coarse · 6 sites</span><span>Fine · 20 sites</span></div>
                 </div>
             </div>
@@ -505,7 +505,7 @@
     <script src="./static/js/main.js"></script>
     <script src="./static/js/powercar-heading-data.js?v=random-converge-tight-5"></script>
     <script src="./static/js/car-heading.js?v=visible-start-6"></script>
-    <script type="module" src="./static/js/granularity.js?v=toroid-reset-6"></script>
+    <script type="module" src="./static/js/granularity.js?v=toroid-default-9"></script>
 </body>
 
 </html>

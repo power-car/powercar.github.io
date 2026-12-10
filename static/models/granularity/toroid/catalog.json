@@ -7,7 +7,7 @@
     "target": "0m 0m 0m",
     "field_of_view": "30deg"
   },
-  "default_budget": 6,
+  "default_budget": 9,
   "levels": [
     {
       "budget": 6,
