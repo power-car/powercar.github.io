@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="PowerCAR is a learning-based method for convex approximate reconstruction (CAR) that represents 3D shapes as sets of non-overlapping convex pieces.">
+    <title>PowerCAR</title>
+
+    <link rel="icon" href="./static/favicon.svg" type="image/svg+xml">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+    <link rel="stylesheet" href="./static/css/style.css?v=poweracd-stills-5">
+</head>
+
+<body>
+
+    <aside class="side-toc" aria-label="Page sections" data-toc>
+        <a href="#abstract" data-section="abstract">
+            <span class="side-toc-dot" aria-hidden="true"></span>
+            <span class="side-toc-label">Abstract</span>
+        </a>
+        <a href="#method" data-section="method">
+            <span class="side-toc-dot" aria-hidden="true"></span>
+            <span class="side-toc-label">Method</span>
+        </a>
+        <a href="#reconstruction-loss" data-section="reconstruction-loss">
+            <span class="side-toc-dot" aria-hidden="true"></span>
+            <span class="side-toc-label">Reconstruction Loss</span>
+        </a>
+        <a href="#partition-loss" data-section="partition-loss">
+            <span class="side-toc-dot" aria-hidden="true"></span>
+            <span class="side-toc-label">Partition Loss</span>
+        </a>
+        <a href="#car-acd" data-section="car-acd">
+            <span class="side-toc-dot" aria-hidden="true"></span>
+            <span class="side-toc-label">PowerCAR to PowerACD</span>
+        </a>
+        <a href="#granularity" data-section="granularity">
+            <span class="side-toc-dot" aria-hidden="true"></span>
+            <span class="side-toc-label">Granularity</span>
+        </a>
+        <a href="#quantitative" data-section="quantitative">
+            <span class="side-toc-dot" aria-hidden="true"></span>
+            <span class="side-toc-label">Quantitative</span>
+        </a>
+        <a href="#qualitative" data-section="qualitative">
+            <span class="side-toc-dot" aria-hidden="true"></span>
+            <span class="side-toc-label">Qualitative</span>
+        </a>
+        <a href="#capabilities" data-section="capabilities">
+            <span class="side-toc-dot" aria-hidden="true"></span>
+            <span class="side-toc-label">Capabilities</span>
+        </a>
+    </aside>
+
+    <button type="button" class="back-to-top" aria-label="Back to top" data-back-to-top>
+        <i class="fas fa-arrow-up" aria-hidden="true"></i>
+    </button>
+
+    <section class="hero">
+        <div class="hero-body">
+            <div class="container is-max-desktop">
+                <div class="columns is-centered">
+                    <div class="column has-text-centered">
+                        <h1 class="title publication-title" aria-label="PowerCAR"><picture><source media="(prefers-reduced-motion: reduce)" srcset="./static/images/powercar-heading-optimized.svg?v=random-converge-tight-5"><img class="publication-wordmark publication-wordmark-full" src="./static/images/powercar-heading-initial.svg?v=random-converge-tight-5" alt="PowerCAR"></picture></h1>
+                        <h2 class="subtitle is-3 publication-subtitle">
+                            Power diagrams for Convex Approximate Reconstruction
+                        </h2>
+
+                        <div class="is-size-5 publication-authors">
+                            <span class="author-block">Aditya Vora*<sup>1</sup>,</span>
+                            <span class="author-block">Maksim (Max) Vernikovskiy*<sup>1</sup>,</span>
+                            <span class="author-block">Guangda Ji<sup>1</sup>,</span>
+                            <span class="author-block">Andrea Tagliasacchi<sup>1,2</sup>,</span>
+                            <span class="author-block">Shrisudhan Govindarajan<sup>1</sup>,</span>
+                            <span class="author-block">Hao (Richard) Zhang<sup>1</sup></span>
+                        </div>
+                        <div class="is-size-6 publication-affiliations">
+                            <span class="author-block"><sup>1</sup>Simon Fraser University</span>
+                            <span class="author-block"><sup>2</sup>University of Toronto</span>
+                        </div>
+                        <div class="is-size-6 publication-equal-contribution">
+                            <span><sup>*</sup>Equal contribution</span>
+                        </div>
+
+                        <div class="publication-links">
+                            <span class="link-block">
+                                <a aria-disabled="true" tabindex="-1" class="external-link button is-normal is-rounded is-dark">
+                                    <span class="icon"><i class="ai ai-arxiv"></i></span>
+                                    <span>arXiv</span>
+                                </a>
+                            </span>
+                            <span class="link-block">
+                                <a aria-disabled="true" tabindex="-1" class="external-link button is-normal is-rounded is-dark">
+                                    <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                                    <span>Paper</span>
+                                </a>
+                            </span>
+                            <span class="link-block">
+                                <a href="https://github.com/power-car/powercar.github.io" class="external-link button is-normal is-rounded is-dark" target="_blank" rel="noopener noreferrer">
+                                    <span class="icon"><i class="fab fa-github"></i></span>
+                                    <span>Code (Coming Soon)</span>
+                                </a>
+                            </span>
+                            <span class="link-block">
+                                <button type="button" class="external-link button is-normal is-rounded is-dark" disabled>
+                                    <span class="icon"><i class="fas fa-video" aria-hidden="true"></i></span>
+                                    <span>Video (Coming Soon)</span>
+                                </button>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section teaser">
+        <div class="container is-max-desktop">
+            <div class="columns is-centered has-text-centered">
+                <div class="column is-full">
+                    <div class="teaser-sections" data-animation-tabs="Sample teaser" data-width="1920" data-height="900">
+                        <div class="loss-stage-tabs" role="tablist" aria-label="Teaser sections">
+                            <button type="button" role="tab" id="teaser-tab-0" aria-controls="teaser-section-panel"
+                            aria-selected="true" tabindex="0"
+                            data-title="Neural Power Diagrams" data-gif="./static/images/teaser/sections/neural-power-diagrams.gif" data-poster="./static/images/teaser/sections/neural-power-diagrams.png?v=teaser-sections-2">Neural Power Diagrams</button>
+<button type="button" role="tab" id="teaser-tab-1" aria-controls="teaser-section-panel"
+                            aria-selected="false" tabindex="-1"
+                            data-title="Planar Slice" data-gif="./static/images/teaser/sections/planar-slice.gif" data-poster="./static/images/teaser/sections/planar-slice.png?v=teaser-sections-2">Planar Slice</button>
+<button type="button" role="tab" id="teaser-tab-2" aria-controls="teaser-section-panel"
+                            aria-selected="false" tabindex="-1"
+                            data-title="PowerCAR And PowerACD" data-gif="./static/images/teaser/sections/powercar-and-poweracd.gif" data-poster="./static/images/teaser/sections/powercar-and-poweracd.png?v=teaser-sections-2">PowerCAR And PowerACD</button>
+<button type="button" role="tab" id="teaser-tab-3" aria-controls="teaser-section-panel"
+                            aria-selected="false" tabindex="-1"
+                            data-title="Overlap vs. Non Overlap" data-gif="./static/images/teaser/sections/overlap-vs-non-overlap.gif" data-poster="./static/images/teaser/sections/overlap-vs-non-overlap.png?v=teaser-sections-2">Overlap vs. Non Overlap</button>
+                        </div>
+                        <figure class="teaser-frame anatomy-teaser" aria-label="Selected teaser section">
+                            <div id="teaser-section-panel" role="tabpanel" aria-labelledby="teaser-tab-0" tabindex="0">
+                                <picture>
+                                    <source media="(prefers-reduced-motion: reduce)" srcset="./static/images/teaser/sections/neural-power-diagrams.png?v=teaser-sections-2">
+                                    <img id="anatomy-animation" src="./static/images/teaser/sections/neural-power-diagrams.gif?v=teaser-sections-2" width="1920" height="900" decoding="async" alt="Sample teaser: Neural Power Diagrams.">
+                                </picture>
+                            </div>
+                        </figure>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="abstract">
+        <div class="container is-max-desktop">
+            <div class="columns is-centered has-text-centered">
+                <div class="column is-full">
+                    <h2 class="title is-3">Abstract</h2>
+                    <div class="content has-text-justified">
+                        <p>
+                            We introduce <b>PowerCAR</b>, a <b>learning-based</b> method for convex approximate reconstruction (CAR) that represents 3D shapes as sets of <b>non-overlapping</b> convex pieces.
+                            Whereas approximate convex decomposition favors coverage but permits overlap, PowerCAR guarantees non-overlap through the convex cells of a power diagram.
+                            We train a feed-forward network without ground-truth decompositions, balancing reconstruction accuracy and compactness through two self-supervised losses.
+                            A reconstruction loss fits the shape, while a partition loss merges pieces to reduce their number.
+                            The number of <b>pieces adapts</b> to each shape rather than being fixed in advance.
+                            When coverage takes priority, the same prediction yields <b>PowerACD</b>, covering every input vertex without retraining.
+                        </p>
+                        <p>
+                            Across three benchmarks, PowerCAR achieves lower concavity than optimization-based ACD, learned ACD, and convex reconstruction baselines at fixed granularity, with lower reconstruction error on two.
+                            PowerCAR computes convex pieces one to two orders of magnitude faster than optimization-based ACD and learned ACD, while PowerACD is faster than all ACD baselines.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="method">
+        <div class="container is-max-desktop">
+            <div class="has-text-centered">
+                <h2 class="title is-3">Method</h2>
+            </div>
+            <div class="content has-text-justified">
+                <p>
+                    PowerCAR predicts a weighted power diagram from an input shape.
+                    Its interior cells give the convex parts, and the faces between interior
+                    and exterior cells form the reconstructed surface.
+                </p>
+            </div>
+
+            <figure class="method-figure paper-method-figure" aria-labelledby="method-overview-caption">
+                <svg class="paper-method-art" viewBox="0 0 100 35.8" role="img" aria-labelledby="method-overview-title method-overview-description">
+                    <title id="method-overview-title">PowerCAR method overview — Figure 3</title>
+                    <desc id="method-overview-description">An input shape passes through a LitePT encoder. Random interior and exterior sites receive positional encodings. Cross-attention and self-attention layers feed site and weight predictors, defining a power diagram whose interior cells yield the output convex parts.</desc>
+                    <image class="method-art-still" href="./static/images/method/method-overview-rotation.png?v=method-rotating-sites-2" width="100" height="31.18399"/>
+                    <image class="method-art-rotation" href="./static/images/method/method-overview-rotation.gif?v=method-rotating-sites-2" width="100" height="31.18399"/>
+                    <g fill="#111" font-family="Georgia, serif" text-anchor="middle" dominant-baseline="central">
+                        <text x="5.6" y="12.98399" font-size="1.5">Input Shape</text>
+                        <text x="5.6" y="14.98399" font-size="1.1">Mesh, Point Cloud</text>
+                        <text x="5" y="32.68399" font-size="1.25">Random <tspan fill="#dc3232">Interior</tspan></text>
+                        <text x="5" y="34.18399" font-size="1.25">and <tspan fill="#497fd5">Exterior</tspan> Sites</text>
+                        <text x="17.3" y="5.68399" font-size="1.25">LitePT</text>
+                        <text x="17.3" y="7.28399" font-size="1.25">Encoder</text>
+                        <text x="17.5" y="20.98399" font-size="1.25">Positional</text>
+                        <text x="17.5" y="22.58399" font-size="1.25">Encoding</text>
+                        <text x="26.5" y="4.78399" font-size="1.25">K, V</text>
+                        <text x="26.5" y="19.88399" font-size="1.25">Q</text>
+                        <text x="29.9" y="1.78399" font-size="1.25">× N<tspan baseline-shift="sub" font-size=".8">c</tspan></text>
+                        <text x="39" y="1.78399" font-size="1.25">× N<tspan baseline-shift="sub" font-size=".8">s</tspan></text>
+                        <text x="49.05" y="7.28399" font-size="1.25">Site Predictor</text>
+                        <text x="49.05" y="23.98399" font-size="1.25">Weight</text>
+                        <text x="49.05" y="25.58399" font-size="1.25">Predictor</text>
+                        <text x="29.9" y="15.73399" font-size="1.25" transform="rotate(90 29.9 15.73399)">CA Layers</text>
+                        <text x="39" y="15.83399" font-size="1.25" transform="rotate(90 39 15.83399)">SA Layers</text>
+                        <text x="74.95" y="14.93399" font-size="1.25" transform="rotate(90 74.95 14.93399)">Surface Extraction</text>
+                        <text x="34.45" y="33.18399" font-size="1.5">PowerCAR Decoder</text>
+                        <text x="60.75" y="33.18399" font-size="1.5">Power Diagram</text>
+                        <text x="88.75" y="33.18399" font-size="1.5">Output Convexes</text>
+                    </g>
+                </svg>
+                <figcaption id="method-overview-caption" class="content has-text-justified">
+                    Our network takes a point cloud sampled from the shape and a set of sampled random sites.
+                    A LitePT encoder maps the point cloud to shape tokens (keys and values), while the
+                    sampled sites are tokenized into queries. The PowerCAR decoder applies cross-attention
+                    between site queries and shape tokens to learn the shape details, followed by
+                    self-attention layers that refine the sites. Prediction heads regress site positions
+                    and weights, which define the power diagram. The nonempty interior cells yield the
+                    final convex parts, while the faces between interior and exterior cells form the
+                    reconstructed surface.
+                </figcaption>
+            </figure>
+
+
+        </div>
+    </section>
+
+    <section class="section" id="reconstruction-loss" aria-labelledby="reconstruction-loss-heading">
+        <div class="container is-max-desktop">
+            <div class="has-text-centered">
+                <h2 class="title is-3" id="reconstruction-loss-heading">Reconstruction Loss</h2>
+            </div>
+            <div class="content has-text-justified">
+                <p>
+                    The reconstruction loss fits the boundary between the interior and exterior cells to the reference surface. For this, we first compute approximate signed distance field (SDF) of the power diagram and then compute the loss with respect to ground-truth SDF.
+                </p>
+            </div>
+            <div class="losses-grid" data-loss-tabs="Reconstruction Loss">
+                <figure class="loss-figure">
+                    <div class="loss-stage-tabs" role="tablist" aria-label="Reconstruction Loss stages">
+                        <button type="button" role="tab" id="recon_loss-tab-0" aria-controls="recon_loss-panel"
+                            aria-selected="true" tabindex="0"
+                            data-title="Setup" data-gif="./static/images/losses/stages/recon_loss-01-setup.gif" data-poster="./static/images/losses/stages/recon_loss-01-setup.png?v=loss-training-7">Setup</button>
+<button type="button" role="tab" id="recon_loss-tab-1" aria-controls="recon_loss-panel"
+                            aria-selected="false" tabindex="-1"
+                            data-title="Candidate selection" data-gif="./static/images/losses/stages/recon_loss-02-candidate-selection.gif" data-poster="./static/images/losses/stages/recon_loss-02-candidate-selection.png?v=loss-training-7">Candidate selection</button>
+<button type="button" role="tab" id="recon_loss-tab-2" aria-controls="recon_loss-panel"
+                            aria-selected="false" tabindex="-1"
+                            data-title="Candidate faces" data-gif="./static/images/losses/stages/recon_loss-04-faces.gif" data-poster="./static/images/losses/stages/recon_loss-04-faces.png?v=loss-training-7">Candidate faces</button>
+<button type="button" role="tab" id="recon_loss-tab-3" aria-controls="recon_loss-panel"
+                            aria-selected="false" tabindex="-1"
+                            data-title="Soft convex cells" data-gif="./static/images/losses/stages/recon_loss-05-cells.gif" data-poster="./static/images/losses/stages/recon_loss-05-cells.png?v=loss-training-7">Soft convex cells</button>
+<button type="button" role="tab" id="recon_loss-tab-4" aria-controls="recon_loss-panel"
+                            aria-selected="false" tabindex="-1"
+                            data-title="Soft surface" data-gif="./static/images/losses/stages/recon_loss-06-surface.gif" data-poster="./static/images/losses/stages/recon_loss-06-surface.png?v=loss-training-7">Soft surface</button>
+<button type="button" role="tab" id="recon_loss-tab-5" aria-controls="recon_loss-panel"
+                            aria-selected="false" tabindex="-1"
+                            data-title="Sharpness" data-gif="./static/images/losses/stages/recon_loss-07-sharp.gif" data-poster="./static/images/losses/stages/recon_loss-07-sharp.png?v=loss-training-7">Sharpness</button>
+<button type="button" role="tab" id="recon_loss-tab-6" aria-controls="recon_loss-panel"
+                            aria-selected="false" tabindex="-1"
+                            data-title="Loss and Training" data-gif="./static/images/losses/stages/recon_loss-loss-training.gif" data-poster="./static/images/losses/stages/recon_loss-loss-training.png?v=loss-training-7">Loss and Training</button>
+                    </div>
+                    <div class="loss-stage-panel" id="recon_loss-panel" role="tabpanel" aria-labelledby="recon_loss-tab-0" tabindex="0">
+                        <picture>
+                            <source media="(prefers-reduced-motion: reduce)" srcset="./static/images/losses/stages/recon_loss-01-setup.png?v=loss-training-7">
+                            <img src="./static/images/losses/stages/recon_loss-01-setup.gif?v=loss-training-7" width="1440" height="900" loading="lazy" alt="Reconstruction Loss: Setup.">
+                        </picture>
+                    </div>
+                </figure>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="partition-loss" aria-labelledby="partition-loss-heading">
+        <div class="container is-max-desktop">
+            <div class="has-text-centered">
+                <h2 class="title is-3" id="partition-loss-heading">Partition Loss</h2>
+            </div>
+            <div class="content has-text-justified">
+                <p>
+                    The reconstruction loss alone does not tell the model how to group the interior into parts, whereas our goal is to represent every convex region of the shape by a single cell, and to separate concave regions into different cells. For this, we introduce the partition loss.
+                </p>
+            </div>
+            <div class="losses-grid" data-loss-tabs="Partition Loss">
+                <figure class="loss-figure">
+                    <div class="loss-stage-tabs" role="tablist" aria-label="Partition Loss stages">
+                        <button type="button" role="tab" id="part_loss-tab-0" aria-controls="part_loss-panel"
+                            aria-selected="true" tabindex="0"
+                            data-title="Over-segmentation" data-gif="./static/images/losses/stages/part_loss-01-over.gif" data-poster="./static/images/losses/stages/part_loss-01-over.png?v=loss-training-7">Over-segmentation</button>
+<button type="button" role="tab" id="part_loss-tab-1" aria-controls="part_loss-panel"
+                            aria-selected="false" tabindex="-1"
+                            data-title="Chords" data-gif="./static/images/losses/stages/part_loss-02-chords.gif" data-poster="./static/images/losses/stages/part_loss-02-chords.png?v=loss-training-7">Chords</button>
+<button type="button" role="tab" id="part_loss-tab-2" aria-controls="part_loss-panel"
+                            aria-selected="false" tabindex="-1"
+                            data-title="Soft assignment" data-gif="./static/images/losses/stages/part_loss-03-soft.gif" data-poster="./static/images/losses/stages/part_loss-03-soft.png?v=loss-training-7">Soft assignment</button>
+<button type="button" role="tab" id="part_loss-tab-3" aria-controls="part_loss-panel"
+                            aria-selected="false" tabindex="-1"
+                            data-title="Same-cell probability" data-gif="./static/images/losses/stages/part_loss-04-prob.gif" data-poster="./static/images/losses/stages/part_loss-04-prob.png?v=loss-training-7">Same-cell probability</button>
+<button type="button" role="tab" id="part_loss-tab-4" aria-controls="part_loss-panel"
+                            aria-selected="false" tabindex="-1"
+                            data-title="Loss and Training" data-gif="./static/images/losses/stages/part_loss-loss-training.gif" data-poster="./static/images/losses/stages/part_loss-loss-training.png?v=loss-training-7">Loss and Training</button>
+                    </div>
+                    <div class="loss-stage-panel" id="part_loss-panel" role="tabpanel" aria-labelledby="part_loss-tab-0" tabindex="0">
+                        <picture>
+                            <source media="(prefers-reduced-motion: reduce)" srcset="./static/images/losses/stages/part_loss-01-over.png?v=loss-training-7">
+                            <img src="./static/images/losses/stages/part_loss-01-over.gif?v=loss-training-7" width="1440" height="900" loading="lazy" alt="Partition Loss: Over-segmentation.">
+                        </picture>
+                    </div>
+                </figure>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="car-acd" aria-labelledby="car-acd-heading">
+        <div class="container is-max-desktop">
+            <div class="has-text-centered">
+                <h2 class="title is-3" id="car-acd-heading">PowerCAR to PowerACD</h2>
+            </div>
+            <figure class="method-figure car-acd-figure" aria-label="Static PowerCAR and animated PowerACD construction">
+                <figcaption>
+                    <ul class="car-acd-legend" aria-label="Figure legend">
+                        <li><span class="legend-mark legend-gt" aria-hidden="true"></span>Input mesh</li>
+                        <li><span class="legend-mark legend-power" aria-hidden="true"></span>Power cells</li>
+                        <li><span class="legend-mark legend-hull" aria-hidden="true"></span>Convex hulls</li>
+                        <li><span class="legend-mark legend-site" aria-hidden="true"></span>Interior sites</li>
+                    </ul>
+                </figcaption>
+                <div class="poweracd-layout">
+                    <div class="poweracd-input">
+                        <h3 class="poweracd-fixed-title">PowerCAR</h3>
+                        <div class="poweracd-image-frame">
+                            <img id="powercar-static-input" src="./static/images/method/poweracd-steps/powercar.png?v=acd-stills-1"
+                                 width="750" height="720" loading="lazy" alt="Fixed PowerCAR leaf with convex cells and their interior sites.">
+                        </div>
+                    </div>
+                    <div class="poweracd-conversion">
+                        <h3 class="poweracd-fixed-title">PowerACD</h3>
+                        <div class="poweracd-image-frame">
+                            <picture>
+                                <source media="(prefers-reduced-motion: reduce)" srcset="./static/images/method/poweracd-steps/poweracd-construction-poster.png?v=acd-loop-3">
+                                <img id="poweracd-construction-animation" src="./static/images/method/poweracd-steps/poweracd-construction.gif?v=acd-loop-3"
+                                     width="750" height="720" loading="lazy" alt="PowerACD construction: cluster vertices by distance to PowerCAR faces, then take convex hulls, pausing two seconds on each step.">
+                            </picture>
+                        </div>
+                    </div>
+                </div>
+            </figure>
+            <div class="content has-text-justified">
+                <p>Starting from the fixed PowerCAR on the left, we assign each input-mesh vertex to the interior cell whose PowerCAR face is closest. Taking the convex hull of each labeled group produces PowerACD. The animation on the right shows vertex clustering followed by convex hull construction.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="granularity" data-shape="toroid" data-min-budget="6" data-max-budget="20" data-default-budget="6" aria-labelledby="granularity-heading">
+        <div class="container is-max-desktop">
+            <div class="has-text-centered">
+                <h2 class="title is-3" id="granularity-heading">Adaptive Granularity</h2>
+                <p class="granularity-intro">Sampling different values of Kint during training lets a single model control part granularity at test time just by changing the number of interior site budget.</p>
+            </div>
+            <div class="granularity-viewer">
+                <div class="granularity-panels">
+                    <div class="granularity-panel">
+                        <h3>Input</h3>
+                        <model-viewer id="granularity-input" alt="Original toroid mesh. Drag to rotate; scroll to zoom."
+                            camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0.5"
+                            camera-orbit="35deg 40deg 4.5m" camera-target="0m 0m 0m" field-of-view="30deg"
+                            min-camera-orbit="auto auto 1m" max-camera-orbit="auto auto 12m" loading="lazy">
+                            <span slot="pan-target" class="granularity-pan-target" aria-hidden="true"></span>
+                        </model-viewer>
+                    </div>
+                    <div class="granularity-panel">
+                        <h3>PowerCAR</h3>
+                        <model-viewer id="granularity-result" alt="Toroid PowerCAR mesh with adjustable granularity."
+                            camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0.5"
+                            camera-orbit="35deg 40deg 4.5m" camera-target="0m 0m 0m" field-of-view="30deg"
+                            min-camera-orbit="auto auto 1m" max-camera-orbit="auto auto 12m" loading="lazy">
+                            <span slot="pan-target" class="granularity-pan-target" aria-hidden="true"></span>
+                        </model-viewer>
+                    </div>
+                    <div class="granularity-panel">
+                        <h3>PowerACD</h3>
+                        <model-viewer id="granularity-acd" alt="Toroid convex decomposition matched to the selected PowerCAR result."
+                            camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0.5"
+                            camera-orbit="35deg 40deg 4.5m" camera-target="0m 0m 0m" field-of-view="30deg"
+                            min-camera-orbit="auto auto 1m" max-camera-orbit="auto auto 12m" loading="lazy">
+                            <span slot="pan-target" class="granularity-pan-target" aria-hidden="true"></span>
+                        </model-viewer>
+                    </div>
+                </div>
+                <div class="granularity-toolbar">
+                    <span>Toroid</span>
+                    <output id="granularity-summary" for="granularity-budget" aria-live="polite">6 sites · CAR: 6 parts · ACD: 6 parts</output>
+                </div>
+                <p id="granularity-status" class="granularity-status" role="status">Loading 3D viewer…</p>
+                <div class="granularity-slider-wrap">
+                    <label for="granularity-budget">Granularity</label>
+                    <input id="granularity-budget" type="range" autocomplete="off" min="6" max="20" step="1" value="6" disabled>
+                    <div class="granularity-extents"><span>Coarse · 6 sites</span><span>Fine · 20 sites</span></div>
+                </div>
+            </div>
+            <noscript><p>Enable JavaScript to explore the interactive toroid meshes.</p></noscript>
+        </div>
+    </section>
+
+    <section class="section" id="quantitative">
+        <div class="container is-max-desktop">
+            <div class="has-text-centered">
+                <h2 class="title is-3">Quantitative Comparisons</h2>
+            </div>
+            <div class="quant-controls">
+                <div class="quant-dataset-control">
+                    <label for="quantitative-dataset">Dataset</label>
+                    <select id="quantitative-dataset">
+                        <option value="0">V-HACD</option>
+                        <option value="1">PartObjaverse-Tiny</option>
+                        <option value="2">Thingi10k</option>
+                    </select>
+                </div>
+            </div>
+            <div class="quant-grid" id="quantitative-charts" aria-live="polite"></div>
+            <noscript><p>Enable JavaScript to view the comparison charts.</p></noscript>
+        </div>
+    </section>
+
+    <section class="section is-light" id="qualitative" aria-labelledby="comparison-heading">
+        <div class="container comparison-container">
+            <div class="has-text-centered">
+                <h2 class="title is-3" id="comparison-heading">Qualitative Comparisons</h2>
+            </div>
+            <figure class="qual-gif-figure" aria-label="Qualitative comparisons">
+                <div class="qual-gif-scroll">
+                    <div class="qual-gif-table">
+                        <div class="qual-gif-column-labels">
+                            <span>Input</span>
+                            <span>CoACD</span>
+                            <span>CuACD</span>
+                            <span>LCD</span>
+                            <span>CvxNet</span>
+                            <span class="qual-gif-ours">PowerCAR</span>
+                            <span class="qual-gif-ours">PowerACD</span>
+                        </div>
+                        <img id="qualitative-animation" src="./static/images/qualitative/comparisons-turntable.png?v=upright-elephant-6"
+                             data-animation="./static/images/qualitative/comparisons-turntable.gif?v=upright-elephant-6"
+                             data-poster="./static/images/qualitative/comparisons-turntable.png?v=upright-elephant-6"
+                             width="1680" height="1706" loading="lazy" decoding="async"
+                             alt="Rotating side-by-side comparisons of Creature, Raised paw, Mouse, Eight, Dinosaur, Yoda, Elephant: input, CoACD, CuACD, LCD, CvxNet, PowerCAR and PowerACD.">
+                    </div>
+                </div>
+                
+            </figure>
+        </div>
+    </section>
+
+    <section class="section" id="capabilities">
+        <div class="container is-max-desktop">
+            <div class="has-text-centered">
+                <h2 class="title is-3">Capabilities</h2>
+            </div>
+            <div class="content has-text-justified">
+                <p>
+                    <b>Physical simulation application.</b> Objects are released into identical level trays in Blender’s Bullet simulator under matched initial conditions, collision handling, and solver settings, with each decomposition component treated as an independent rigid fragment: LCD’s overlapping components cause interpenetrations and corrective contact responses that can make fragments burst and scatter, while PowerCAR’s non-overlapping components produce cleaner, smoother, and more realistic settling.
+                </p>
+            </div>
+            <div class="raytracing-pair simulation-pair">
+                <figure class="raytracing-figure">
+                    <picture>
+                        <source media="(prefers-reduced-motion: reduce)" srcset="./static/images/capabilities/fracture-powercar.png?v=simulation-1">
+                        <img class="simulation-gif" src="./static/images/capabilities/fracture-powercar.gif?v=simulation-1"
+                             width="720" height="676" loading="lazy" decoding="async"
+                             alt="PowerCAR fracture simulation with six objects in a tray.">
+                    </picture>
+                    <figcaption class="title is-5 has-text-centered video-caption">PowerCAR</figcaption>
+                </figure>
+                <figure class="raytracing-figure">
+                    <picture>
+                        <source media="(prefers-reduced-motion: reduce)" srcset="./static/images/capabilities/fracture-lcd.png?v=simulation-1">
+                        <img class="simulation-gif" src="./static/images/capabilities/fracture-lcd.gif?v=simulation-1"
+                             width="720" height="676" loading="lazy" decoding="async"
+                             alt="LCD approximate convex decomposition fracture simulation with six objects in a tray.">
+                    </picture>
+                    <figcaption class="title is-5 has-text-centered video-caption">Learnable Convex Decomposition</figcaption>
+                </figure>
+            </div>
+        </div>
+    </section>
+
+
+    <script src="./static/js/quantitative-data.js?v=paper-tables-3"></script>
+    <script src="./static/js/quantitative.js?v=paper-tables-3"></script>
+    <script src="./static/js/loss-tabs.js?v=stages-10"></script>
+    <script src="./static/js/main.js"></script>
+    <script src="./static/js/powercar-heading-data.js?v=random-converge-tight-5"></script>
+    <script src="./static/js/car-heading.js?v=visible-start-6"></script>
+    <script type="module" src="./static/js/granularity.js?v=toroid-reset-6"></script>
+</body>
+
+</html>

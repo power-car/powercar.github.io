@@ -1,0 +1,118 @@
+{
+  "shape": "Toroid",
+  "method": "PowerCAR",
+  "input": "input.glb",
+  "camera": {
+    "orbit": "35deg 40deg 4.5m",
+    "target": "0m 0m 0m",
+    "field_of_view": "30deg"
+  },
+  "default_budget": 6,
+  "levels": [
+    {
+      "budget": 6,
+      "parts": 6,
+      "acd_parts": 6,
+      "src": "powercar-06.glb",
+      "acd_src": "poweracd-06.glb"
+    },
+    {
+      "budget": 7,
+      "parts": 7,
+      "acd_parts": 7,
+      "src": "powercar-07.glb",
+      "acd_src": "poweracd-07.glb"
+    },
+    {
+      "budget": 8,
+      "parts": 8,
+      "acd_parts": 8,
+      "src": "powercar-08.glb",
+      "acd_src": "poweracd-08.glb"
+    },
+    {
+      "budget": 9,
+      "parts": 9,
+      "acd_parts": 9,
+      "src": "powercar-09.glb",
+      "acd_src": "poweracd-09.glb"
+    },
+    {
+      "budget": 10,
+      "parts": 10,
+      "acd_parts": 10,
+      "src": "powercar-10.glb",
+      "acd_src": "poweracd-10.glb"
+    },
+    {
+      "budget": 11,
+      "parts": 10,
+      "acd_parts": 10,
+      "src": "powercar-11.glb",
+      "acd_src": "poweracd-11.glb"
+    },
+    {
+      "budget": 12,
+      "parts": 10,
+      "acd_parts": 10,
+      "src": "powercar-12.glb",
+      "acd_src": "poweracd-12.glb"
+    },
+    {
+      "budget": 13,
+      "parts": 10,
+      "acd_parts": 10,
+      "src": "powercar-13.glb",
+      "acd_src": "poweracd-13.glb"
+    },
+    {
+      "budget": 14,
+      "parts": 11,
+      "acd_parts": 11,
+      "src": "powercar-14.glb",
+      "acd_src": "poweracd-14.glb"
+    },
+    {
+      "budget": 15,
+      "parts": 12,
+      "acd_parts": 12,
+      "src": "powercar-15.glb",
+      "acd_src": "poweracd-15.glb"
+    },
+    {
+      "budget": 16,
+      "parts": 11,
+      "acd_parts": 11,
+      "src": "powercar-16.glb",
+      "acd_src": "poweracd-16.glb"
+    },
+    {
+      "budget": 17,
+      "parts": 10,
+      "acd_parts": 10,
+      "src": "powercar-17.glb",
+      "acd_src": "poweracd-17.glb"
+    },
+    {
+      "budget": 18,
+      "parts": 12,
+      "acd_parts": 12,
+      "src": "powercar-18.glb",
+      "acd_src": "poweracd-18.glb"
+    },
+    {
+      "budget": 19,
+      "parts": 12,
+      "acd_parts": 12,
+      "src": "powercar-19.glb",
+      "acd_src": "poweracd-19.glb"
+    },
+    {
+      "budget": 20,
+      "parts": 12,
+      "acd_parts": 12,
+      "src": "powercar-20.glb",
+      "acd_src": "poweracd-20.glb"
+    }
+  ]
+}
